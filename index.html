@@ -167,13 +167,21 @@
   .stars-row .sname{font-weight:900;font-size:1.1rem;flex:1;min-width:0}
   .stars-row .scount{text-align:right;font-weight:900;flex:none}
   .stars-row .scount small{display:block;color:var(--muted);font-weight:800}
-  /* Teacher toggle switch */
-  .toggle-row{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-top:4px}
-  .switch{flex:none;width:62px;height:36px;min-height:36px;border-radius:999px;border:2px solid var(--line);background:var(--soft);position:relative;padding:0}
-  .switch span{position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:var(--card);box-shadow:0 2px 5px rgba(0,0,0,.25);transition:left .2s ease}
-  .switch[aria-checked="true"]{background:var(--teal);border-color:var(--teal)}
-  .switch[aria-checked="true"] span{left:28px}
-  @media (prefers-reduced-motion: reduce){.switch span{transition:none}}
+  /* Teacher big ON/OFF button (class stars) */
+  .big-toggle{display:block;width:100%;margin-top:14px;border-radius:16px;font-family:"Fredoka";font-weight:600;font-size:1.25rem;padding:16px 20px;min-height:68px;text-align:center}
+  .big-toggle.off{background:var(--soft);color:var(--ink);border:3px solid var(--line)}
+  .big-toggle.on{background:var(--teal);color:#fff;border:3px solid var(--teal-dark)}
+  @media (prefers-color-scheme: dark){.big-toggle.on{color:#08222b}}
+  .big-toggle:active{transform:translateY(2px)}
+  /* Practice Track player */
+  .track-steps{margin:14px 0 4px;padding:0;list-style:none;display:grid;gap:10px;counter-reset:trk}
+  .track-steps li{background:var(--soft);border-radius:14px;padding:12px 16px 12px 52px;font-weight:800;font-size:1.05rem;position:relative}
+  .track-steps li::before{counter-increment:trk;content:counter(trk);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-family:"Fredoka";font-weight:600;display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+  @media (prefers-color-scheme: dark){.track-steps li::before{color:#08222b}}
+  .track-audio{width:100%;min-height:54px;margin-top:18px}
+  .track-missing{background:#fff3cd;border:2px solid var(--sun);border-radius:16px;padding:18px;margin-top:18px;text-align:center}
+  @media (prefers-color-scheme: dark){.track-missing{background:#3a2f0a}}
+  .track-missing p{margin:0;font-weight:900;font-size:1.1rem}
   /* Roster editor rows */
   .roster-row{display:grid;grid-template-columns:1fr 130px auto;gap:8px;align-items:center}
   @media (max-width:640px){.roster-row{grid-template-columns:1fr 105px auto}}
@@ -246,6 +254,10 @@
     <button class="tab" role="tab" id="tab-listen" aria-selected="false" data-view="listen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
       Listen &amp; Check Test
+    </button>
+    <button class="tab" role="tab" id="tab-track" aria-selected="false" data-view="track">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.2v7.6L16.5 12z" fill="currentColor" stroke="none"/></svg>
+      Practice Track
     </button>
     <button class="tab hidden" role="tab" id="tab-stars" aria-selected="false" data-view="stars">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.53L12 17.57l-5.9 3.1 1.13-6.57L2.45 9.44l6.6-.96z"/></svg>
@@ -370,6 +382,26 @@
     </div>
   </section>
 
+  <!-- ============ PRACTICE TRACK (its own tab, away from the game and the test) ============ -->
+  <section id="view-track" role="tabpanel" aria-labelledby="tab-track" class="hidden">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:1.6rem">🎧 Practice Track</h2>
+      <p style="color:var(--muted);font-weight:700;margin:0">This is the week's practice recording — it works just like Friday's test, on paper. Use it for practice time, <b>not</b> while you're playing the Practice Game or taking the Listen &amp; Check Test.</p>
+      <ol class="track-steps">
+        <li>Get a pencil and a piece of paper.</li>
+        <li>Press play. For each word you'll hear the word, a sentence, and the word again.</li>
+        <li>Write the word on your paper during the pause.</li>
+        <li>When the spelling is read aloud, check your paper and fix any mistakes.</li>
+      </ol>
+      <audio class="track-audio" id="track-audio" controls preload="metadata" aria-label="This week's spelling practice track">
+        <source id="track-source" src="audio/practice-track.mp3" type="audio/mpeg" />
+      </audio>
+      <div class="track-missing hidden" id="track-missing">
+        <p>📭 This week's practice track isn't uploaded yet — check back soon!</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ CLASS STARS (students see this only when the teacher turns it on) ============ -->
   <section id="view-stars" role="tabpanel" aria-labelledby="tab-stars" class="hidden">
     <div class="card">
@@ -438,7 +470,7 @@
         <div class="btn-row" style="justify-content:flex-start">
           <button class="ghost-btn" id="bulk-import-btn">Replace list with pasted words</button>
         </div>
-        <p class="hint-text">Voice clips: for the clearest, non-robotic voice, drop recorded clips named <code>audio/word.mp3</code> (word + sentence + word) and <code>audio/word-spell.mp3</code> (spelled out) in an <code>audio</code> folder next to this page. The page plays those first and only uses the device voice when no clip is found.</p>
+        <p class="hint-text">Voice clips: for the clearest, non-robotic voice, drop recorded clips named <code>audio/word.mp3</code> (word + sentence + word) and <code>audio/word-spell.mp3</code> (spelled out) in an <code>audio</code> folder next to this page. The page plays those first and only uses the device voice when no clip is found. The <b>Practice Track</b> tab plays <code>audio/practice-track.mp3</code> from the same folder — include that file in the weekly audio upload and the player updates itself.</p>
       </div>
 
       <div class="card">
@@ -466,12 +498,10 @@
         <div class="progress-wrap"><div id="progress-list"></div></div>
         <div id="progress-local-note"></div>
         <hr class="divider" />
-        <div class="toggle-row">
-          <div>
-            <b style="font-family:'Fredoka';font-size:1.1rem">⭐ Show class practice stars to students</b>
-            <p class="hint-text" style="margin-top:4px">Off by default — it's your choice. When on, students get a Class Stars page ranked by stars earned <b>this week</b>. Every finished practice round earns one star, so the list rewards practicing, not just high scores. Turn it on when you want the class to see it (for example, up on the classroom board) and off again any time. You always see the full progress table above either way.</p>
-          </div>
-          <button class="switch" id="show-progress-toggle" role="switch" aria-checked="false" aria-label="Show class practice stars to students"><span></span></button>
+        <div>
+          <b style="font-family:'Fredoka';font-size:1.1rem">⭐ Show class practice stars to students</b>
+          <p class="hint-text" style="margin-top:4px">Off by default — it's your choice. When on, students get a Class Stars page ranked by stars earned <b>this week</b>. Every finished practice round earns one star, so the list rewards practicing, not just high scores. Turn it on when you want the class to see it (for example, up on the classroom board) and off again any time. You always see the full progress table above either way.</p>
+          <button class="big-toggle off" id="show-progress-toggle" aria-pressed="false">⭐ Class stars list: OFF — tap to turn on</button>
         </div>
         <p class="status-line" id="show-progress-status"></p>
         <hr class="divider" />
@@ -791,15 +821,34 @@
     });
   }
 
+  /* ================= Practice Track player =================
+     The weekly track lives at audio/practice-track.mp3, riding along in
+     the same audio folder as the word clips, so its address never changes.
+     It sits on its own tab — away from the game and the test — because it
+     spells every word aloud for checking. Switching to any other tab
+     pauses it, so it can never play (or be scrubbed) during a round. */
+  var trackAudio=document.getElementById("track-audio"), trackMissing=document.getElementById("track-missing");
+  function trackUnavailable(){
+    if(trackAudio) trackAudio.classList.add("hidden");
+    if(trackMissing) trackMissing.classList.remove("hidden");
+  }
+  if(trackAudio){
+    var trackSrcEl=document.getElementById("track-source");
+    if(trackSrcEl) trackSrcEl.addEventListener("error", trackUnavailable);
+    trackAudio.addEventListener("error", trackUnavailable);
+  }
+  function pauseTrack(){ if(trackAudio && !trackAudio.paused){ try{ trackAudio.pause(); }catch(e){} } }
+
   /* ================= View switching ================= */
   var tabs = document.querySelectorAll(".tab");
   function showView(name){
     if(name === "stars" && !showProgress) name = "practice"; // no student progress view at all while the teacher has it off
     tabs.forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-view") === name ? "true" : "false"); });
-    ["practice","listen","stars","teacher"].forEach(function(v){
+    ["practice","listen","track","stars","teacher"].forEach(function(v){
       document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
     });
     if(name !== "listen"){ stopListen(); }
+    if(name !== "track"){ pauseTrack(); }
     if(name === "stars"){ loadClassStars(); }
     if(name === "practice" && words.length && practice.queue.length === 0 && !practice.finished){
       startPractice(words, true);
@@ -1671,7 +1720,12 @@
   var showToggle=document.getElementById("show-progress-toggle"), showStatus=document.getElementById("show-progress-status");
   function setShowProgressUI(show){
     showProgress = !!show;
-    if(showToggle) showToggle.setAttribute("aria-checked", showProgress ? "true" : "false");
+    if(showToggle){
+      showToggle.setAttribute("aria-pressed", showProgress ? "true" : "false");
+      showToggle.classList.toggle("on", showProgress);
+      showToggle.classList.toggle("off", !showProgress);
+      showToggle.textContent = showProgress ? "⭐ Class stars list: ON — tap to turn off" : "⭐ Class stars list: OFF — tap to turn on";
+    }
     document.getElementById("tab-stars").classList.toggle("hidden", !showProgress);
     if(!showProgress){
       var sv=document.getElementById("view-stars");
