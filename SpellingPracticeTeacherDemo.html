@@ -439,7 +439,7 @@
     </div>
   </section>
 
-  <footer>This demo uses a pretend class and pretend students. Nothing you type here is saved — reload the page and it starts over clean.</footer>
+  <footer>This demo uses a pretend class and pretend students. Nothing you try in the demo itself is saved — reload the page and it starts over clean. The one exception: if you answer the feedback form at the end, your answer is sent in so it can be counted.</footer>
 </div>
 
 <script>
@@ -841,6 +841,7 @@
   }
   $("fb-yes").addEventListener("click", function(){ setChoice(true); });
   $("fb-no").addEventListener("click", function(){ setChoice(false); });
+  var FEEDBACK_URL = "https://script.google.com/macros/s/AKfycbzcIIEJe4rg8U5rPUh9HnxHzTdK7feD76G7GLyDYa-_EMDk60tT0uNXP726Q6n46rgC/exec";
   $("fb-send").addEventListener("click", function(){
     var name = $("fb-name").value.trim();
     var msg = $("fb-msg");
@@ -849,10 +850,28 @@
       msg.textContent = "Tap “I'm interested!” or “Not for my class” first — either answer honestly helps.";
       return;
     }
-    // This demo is fully local: the answer is never sent anywhere. The
-    // thank-you tells the teacher how to pass their answer along.
-    msg.className = "msg show good";
-    msg.textContent = "💛 Thank you" + (name ? ", " + name : "") + "! You tapped “" + (fbChoice ? "I'm interested!" : "Not for my class") + "”. This demo doesn't send answers anywhere — please let the person who shared this demo know your answer so it counts.";
+    var btn = $("fb-send");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    // Owner-controlled collector, baked into this file on purpose (never
+    // taken from the page URL). text/plain keeps the POST simple — no CORS
+    // preflight — and the backend parses the JSON body.
+    var payload = JSON.stringify({
+      name: name,
+      grade: $("fb-grade").value,
+      interested: fbChoice,
+      comment: $("fb-comment").value.trim()
+    });
+    fetch(FEEDBACK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payload }).then(function(){
+      btn.textContent = "Sent ✓";
+      msg.className = "msg show good";
+      msg.textContent = "💛 Thank you" + (name ? ", " + name : "") + "! Your answer — “" + (fbChoice ? "I'm interested!" : "Not for my class") + "” — has been sent in. That's all you need to do.";
+    }).catch(function(){
+      btn.disabled = false;
+      btn.textContent = "That's my answer ✓";
+      msg.className = "msg show note";
+      msg.textContent = "Hmm — your answer didn't go through just now. Please tap the button once more, or let John know your answer directly so it counts.";
+    });
   });
   $("btn-back-app").addEventListener("click", function(){ showApp(); });
   $("link-to-feedback").addEventListener("click", function(e){ e.preventDefault(); showFeedback(); });
