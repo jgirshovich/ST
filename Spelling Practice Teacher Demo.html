@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Spelling Practice — Teacher Demo</title>
+<style>
+  :root{
+    --bg:#f2f6f3; --surface:#ffffff; --surface2:#e8f0ec; --ink:#1c2b25; --muted:#5a6f66;
+    --line:#cfddd5; --brand:#0e7569; --brand-ink:#ffffff; --brand-soft:#d9efe9;
+    --amber:#e8930c; --amber-soft:#fdeeda; --coral:#c94f3d; --coral-soft:#fbe7e2;
+    --good:#177245; --good-soft:#dcf2e4; --star:#e8930c;
+    --shadow:0 2px 10px rgba(20,50,40,.08);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101613; --surface:#1a231f; --surface2:#232f2a; --ink:#e8f0ec; --muted:#a7bab1;
+      --line:#33453c; --brand:#2ba892; --brand-ink:#0b1512; --brand-soft:#173b34;
+      --amber:#f2a93b; --amber-soft:#3d2f14; --coral:#e07a63; --coral-soft:#40231d;
+      --good:#5cc98a; --good-soft:#173527; --star:#f2a93b;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded","Avenir Next","Trebuchet MS",system-ui,sans-serif;
+    font-size:18px; line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,input:not([type="checkbox"]),textarea{ min-height:44px; font:inherit; }
+  button{ cursor:pointer; }
+  .wrap{ max-width:860px; margin:0 auto; padding:16px 16px 48px; }
+  h1{ font-size:2rem; line-height:1.15; margin:.2em 0 .4em; letter-spacing:-.01em; }
+  h2{ font-size:1.45rem; line-height:1.2; margin:0 0 .5em; }
+  h3{ font-size:1.15rem; margin:0 0 .4em; }
+  p{ margin:.4em 0 .8em; }
+  .muted{ color:var(--muted); }
+  .small{ font-size:.92rem; }
+
+  /* Top strip */
+  .topstrip{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .demo-badge{
+    display:inline-flex; align-items:center; gap:8px; background:var(--amber-soft); color:var(--ink);
+    border:2px dashed var(--amber); border-radius:999px; padding:8px 16px; font-weight:700; font-size:.95rem;
+  }
+  .top-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  .btn{
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:14px; padding:10px 18px; font-weight:700; box-shadow:var(--shadow);
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn.primary{ background:var(--brand); border-color:var(--brand); color:var(--brand-ink); }
+  .btn.amber{ background:var(--amber); border-color:var(--amber); color:#231600; }
+  .btn.ghost{ box-shadow:none; }
+  .btn.big{ font-size:1.15rem; padding:16px 22px; border-radius:16px; width:100%; }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  @media (min-width:640px){ .btn.big{ width:auto; } }
+
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; margin:0 0 18px; box-shadow:var(--shadow);
+  }
+  .card.highlight{ outline:3px solid var(--amber); outline-offset:2px; }
+
+  /* Welcome */
+  .hero{ display:flex; gap:18px; align-items:flex-start; }
+  .hero .owl{ flex:0 0 92px; }
+  @media (max-width:520px){ .hero{ flex-direction:column; } .hero .owl{ flex-basis:72px; width:72px; } }
+  ul.benefits{ list-style:none; padding:0; margin:10px 0; display:grid; gap:10px; }
+  ul.benefits li{ display:flex; gap:12px; align-items:flex-start; background:var(--surface2); border-radius:12px; padding:12px 14px; }
+  ul.benefits .ic{ font-size:1.3rem; line-height:1.3; flex:0 0 auto; }
+  .steps-row{ display:grid; gap:10px; margin:10px 0; }
+  @media (min-width:640px){ .steps-row{ grid-template-columns:1fr 1fr; } }
+  .step-box{ background:var(--brand-soft); border-radius:12px; padding:12px 14px; }
+  .step-box b{ display:block; margin-bottom:2px; }
+  .choice-row{ display:grid; gap:12px; margin-top:16px; }
+  @media (min-width:640px){ .choice-row{ grid-template-columns:1fr 1fr; } }
+
+  /* Tour banner */
+  .tour{
+    background:var(--surface); border:2px solid var(--brand); border-radius:var(--radius);
+    padding:18px 20px; margin-bottom:18px; box-shadow:var(--shadow);
+  }
+  @media (min-width:760px){
+    .tour{ position:sticky; top:8px; z-index:20; }
+  }
+  .tour .progress{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .tour .bar{ flex:1; height:10px; background:var(--surface2); border-radius:99px; overflow:hidden; }
+  .tour .bar i{ display:block; height:100%; background:var(--brand); border-radius:99px; transition:width .3s; }
+  .tour .count{ font-weight:800; font-size:.9rem; white-space:nowrap; }
+  .tour h2{ margin-bottom:4px; }
+  .tour-nav{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .tour-nav .spacer{ flex:1; }
+
+  /* Tabs */
+  .tabs{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+  .tab{
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:999px; padding:10px 18px; font-weight:700; min-height:48px;
+  }
+  .tab[aria-selected="true"]{ background:var(--brand); border-color:var(--brand); color:var(--brand-ink); }
+
+  /* Forms & rows */
+  label.f{ display:block; font-weight:700; margin:12px 0 6px; }
+  input[type="text"],input[type="password"],select,textarea{
+    width:100%; border:2px solid var(--line); border-radius:12px; padding:10px 14px;
+    background:var(--surface); color:var(--ink);
+  }
+  textarea{ min-height:120px; resize:vertical; }
+  .rowline{ display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+  .rowline input.name{ flex:2 1 140px; }
+  .rowline input.pin{ flex:1 1 90px; max-width:130px; }
+  .rowline input.word{ flex:1 1 120px; }
+  .rowline input.sentence{ flex:2 1 200px; }
+  .iconbtn{
+    border:2px solid var(--line); background:var(--surface); border-radius:12px;
+    width:48px; height:48px; font-size:1.1rem; flex:0 0 auto;
+  }
+  .msg{ border-radius:12px; padding:10px 14px; margin:10px 0; display:none; }
+  .msg.show{ display:block; }
+  .msg.good{ background:var(--good-soft); color:var(--ink); }
+  .msg.note{ background:var(--amber-soft); color:var(--ink); }
+
+  /* Sign-in */
+  .namegrid{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
+  .namechip{
+    border:2px solid var(--line); background:var(--surface); border-radius:999px;
+    padding:12px 22px; font-weight:800; font-size:1.1rem; min-height:52px;
+  }
+  .namechip[aria-pressed="true"]{ background:var(--brand); border-color:var(--brand); color:var(--brand-ink); }
+  .pin-display{
+    font-size:2rem; letter-spacing:.5em; text-align:center; min-height:56px;
+    border:2px solid var(--line); border-radius:12px; padding:6px; margin:10px 0; background:var(--surface2);
+  }
+  .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:320px; margin:0 auto; }
+  .keypad button{
+    font-size:1.4rem; font-weight:800; padding:14px 0; border-radius:14px;
+    border:2px solid var(--line); background:var(--surface); min-height:60px;
+  }
+
+  /* Game */
+  .sentence{ font-size:1.35rem; text-align:center; margin:14px 0; }
+  .sentence .blank{ border-bottom:3px solid var(--amber); padding:0 .6em; color:var(--muted); }
+  .answer-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .answer-row input{ flex:1 1 200px; font-size:1.25rem; text-align:center; }
+  .feedback{ border-radius:12px; padding:12px 16px; margin:12px 0; display:none; font-size:1.1rem; }
+  .feedback.show{ display:block; }
+  .feedback.good{ background:var(--good-soft); }
+  .feedback.try{ background:var(--coral-soft); }
+  .stars-big{ font-size:1.6rem; text-align:center; }
+  .progress-dots{ text-align:center; color:var(--muted); font-weight:700; margin-bottom:4px; }
+
+  /* Progress table -> cards */
+  .log-entry{ border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; background:var(--surface2); }
+  .log-entry .top{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-weight:800; }
+  .pill{ display:inline-block; background:var(--brand-soft); border-radius:999px; padding:2px 12px; font-size:.9rem; font-weight:700; }
+
+  /* Stars toggle */
+  .big-toggle{
+    width:100%; text-align:left; border-radius:16px; padding:18px; font-size:1.15rem; font-weight:800;
+    border:2px solid var(--line); background:var(--surface2); color:var(--ink); min-height:64px;
+  }
+  .big-toggle.on{ background:var(--good-soft); border-color:var(--good); }
+  .starlist{ list-style:none; padding:0; margin:12px 0 0; }
+  .starlist li{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:12px 14px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; background:var(--surface);
+    font-size:1.1rem; font-weight:700;
+  }
+  .starlist .st{ color:var(--star); white-space:nowrap; }
+
+  audio{ width:100%; margin-top:10px; }
+  .hidden{ display:none !important; }
+  .center{ text-align:center; }
+  .feedback-choice{ display:grid; gap:12px; }
+  @media (min-width:560px){ .feedback-choice{ grid-template-columns:1fr 1fr; } }
+  .choice-btn{
+    border:3px solid var(--line); background:var(--surface); border-radius:16px;
+    padding:20px; font-size:1.2rem; font-weight:800; min-height:76px;
+  }
+  .choice-btn.yes[aria-pressed="true"]{ border-color:var(--good); background:var(--good-soft); }
+  .choice-btn.no[aria-pressed="true"]{ border-color:var(--coral); background:var(--coral-soft); }
+  footer{ color:var(--muted); font-size:.9rem; text-align:center; margin-top:8px; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; } .tour .bar i{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topstrip">
+    <span class="demo-badge">🦉 DEMO — sample class, nothing is saved</span>
+    <div class="top-actions">
+      <button class="btn ghost" id="btn-restart-tour" type="button">↻ Restart the tour</button>
+      <button class="btn ghost" id="btn-reset" type="button">Reset demo</button>
+    </div>
+  </div>
+
+  <!-- ============ WELCOME ============ -->
+  <section id="view-welcome">
+    <div class="card">
+      <div class="hero">
+        <svg class="owl" width="92" height="92" viewBox="0 0 100 100" role="img" aria-label="Ollie the owl">
+          <ellipse cx="50" cy="55" rx="34" ry="38" fill="#0e7569"/>
+          <ellipse cx="50" cy="66" rx="20" ry="24" fill="#d9efe9"/>
+          <circle cx="38" cy="42" r="11" fill="#ffffff"/><circle cx="62" cy="42" r="11" fill="#ffffff"/>
+          <circle cx="38" cy="43" r="5.5" fill="#1c2b25"/><circle cx="62" cy="43" r="5.5" fill="#1c2b25"/>
+          <path d="M44 52 L56 52 L50 60 Z" fill="#e8930c"/>
+          <path d="M20 26 L32 34 L18 40 Z" fill="#0e7569"/><path d="M80 26 L68 34 L82 40 Z" fill="#0e7569"/>
+          <path d="M38 90 q4 5 8 0 M54 90 q4 5 8 0" stroke="#e8930c" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1>Spelling practice your students will actually ask for</h1>
+          <p>This is the demo of the spelling practice app being tried out in 4th grade — built for the way your week already runs. Students hear each word spoken in a clear recorded voice, write it, and check it, just like Friday's test. Try the whole thing yourself in about three minutes: it's a pretend class with pretend students, and it resets when you reload the page.</p>
+        </div>
+      </div>
+      <ul class="benefits">
+        <li><span class="ic">🔊</span><span><b>Hear – write – check.</b> Practice matches the real test: the word is spoken in a sentence, the student writes it on paper or types it, then checks the spelling.</span></li>
+        <li><span class="ic">🔑</span><span><b>Name + PIN sign-in.</b> Each student picks their name and taps in their own PIN, so the practice they do is really theirs.</span></li>
+        <li><span class="ic">⭐</span><span><b>Stars for practicing.</b> Students earn stars every time they practice — effort is what's rewarded, not just perfect scores.</span></li>
+        <li><span class="ic">👀</span><span><b>You see who practiced.</b> A simple progress view shows who practiced, their scores, and which words the class keeps missing.</span></li>
+        <li><span class="ic">🏠</span><span><b>One link, classroom and home.</b> The same link works on classroom iPads and on a parent's phone at home — nothing to install.</span></li>
+        <li><span class="ic">🗓️</span><span><b>A new week takes minutes.</b> Paste in the new word list, start fresh, and you're done.</span></li>
+      </ul>
+      <h3>How a week runs</h3>
+      <div class="steps-row">
+        <div class="step-box"><b>Monday</b>Send your word list — the words are recorded in a clear voice, each with its sentence.</div>
+        <div class="step-box"><b>Set up (2 minutes)</b>Paste the list into the app and tap “Start fresh” to clear last week's log.</div>
+        <div class="step-box"><b>All week</b>Students practice in class or at home, earning stars as they go.</div>
+        <div class="step-box"><b>Friday</b>Test day, exactly as you already do it. The app changes nothing about your test.</div>
+      </div>
+      <div class="choice-row">
+        <button class="btn primary big" id="btn-start-tour" type="button">▶ Start the guided tour</button>
+        <button class="btn big" id="btn-explore" type="button">Explore on my own</button>
+      </div>
+      <p class="small muted" style="margin-top:14px">Already tried it? <a href="#feedback-card" id="link-to-feedback">Jump to the feedback form ↓</a></p>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="view-app" class="hidden">
+    <div class="tour hidden" id="tour-banner" role="region" aria-label="Guided tour">
+      <div class="progress">
+        <span class="count" id="tour-count">Step 1 of 9</span>
+        <span class="bar"><i id="tour-bar" style="width:11%"></i></span>
+      </div>
+      <h2 id="tour-title">Set up your class</h2>
+      <p id="tour-text"></p>
+      <div class="tour-nav">
+        <button class="btn" id="tour-back" type="button">← Back</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="tour-exit" type="button">Exit tour</button>
+        <button class="btn primary" id="tour-next" type="button">Next →</button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Demo sections">
+      <button class="tab" role="tab" data-tab="setup" aria-selected="true" type="button">🏫 Class Setup</button>
+      <button class="tab" role="tab" data-tab="words" aria-selected="false" type="button">✏️ This Week's Words</button>
+      <button class="tab" role="tab" data-tab="practice" aria-selected="false" type="button">🎮 Student Practice</button>
+      <button class="tab" role="tab" data-tab="track" aria-selected="false" type="button">📝 Practice Track</button>
+      <button class="tab" role="tab" data-tab="teacher" aria-selected="false" type="button">🍎 Teacher View</button>
+    </nav>
+
+    <!-- SETUP -->
+    <div id="panel-setup">
+      <div class="card" id="card-setup">
+        <h2>🏫 Set up your class</h2>
+        <label class="f" for="class-name">Class name</label>
+        <input type="text" id="class-name" value="Mrs. Smith's 2nd Grade" autocomplete="off" />
+        <label class="f">Students &amp; their PINs</label>
+        <div id="roster-rows"></div>
+        <div class="rowline" style="margin-top:10px">
+          <button class="btn" id="btn-add-student" type="button">＋ Add a student</button>
+          <button class="btn" id="btn-gen-pins" type="button">🎲 Generate PINs</button>
+          <button class="btn primary" id="btn-save-roster" type="button">Save class ✓</button>
+        </div>
+        <div class="msg good" id="roster-msg" role="status"></div>
+        <p class="small muted">In the real app this is a one-time setup — the roster stays put week to week, and you can add or remove students anytime. PINs are how each student's practice stays their own.</p>
+      </div>
+    </div>
+
+    <!-- WORDS -->
+    <div id="panel-words" class="hidden">
+      <div class="card" id="card-words">
+        <h2>✏️ This week's spelling words</h2>
+        <p class="muted">Fifteen sample words, each with the sentence students will hear. Edit any row, or paste a whole new list below.</p>
+        <div id="word-rows"></div>
+        <div class="rowline" style="margin-top:10px">
+          <button class="btn" id="btn-add-word" type="button">＋ Add a word</button>
+          <button class="btn primary" id="btn-save-words" type="button">Save words ✓</button>
+        </div>
+        <div class="msg good" id="words-msg" role="status"></div>
+        <hr style="border:none;border-top:1px solid var(--line);margin:18px 0" />
+        <label class="f" for="quick-add">Quick add — paste a list (one per line: word | sentence)</label>
+        <textarea id="quick-add" placeholder="because | I stayed inside because it was raining."></textarea>
+        <div class="rowline" style="margin-top:10px">
+          <button class="btn" id="btn-replace-words" type="button">Replace list with pasted words</button>
+        </div>
+        <div class="msg note" id="quick-msg" role="status"></div>
+        <p class="small muted">🎙️ In the real app, each week's words are recorded in a clear voice — word, sentence, word — so what students hear always matches what's on screen. For 1st–3rd grade lists, shorter lists and simpler sentences work beautifully.</p>
+      </div>
+    </div>
+
+    <!-- PRACTICE -->
+    <div id="panel-practice" class="hidden">
+      <div class="card" id="card-signin">
+        <h2>👋 Who is practicing?</h2>
+        <div id="signin-phase">
+          <p class="muted">Students tap their name, then tap in their PIN.</p>
+          <div class="namegrid" id="name-grid"></div>
+          <div id="pin-area" class="hidden">
+            <p class="center" id="pin-prompt" style="font-weight:700"></p>
+            <div class="pin-display" id="pin-display" aria-live="polite">····</div>
+            <div class="keypad" id="keypad"></div>
+            <div class="msg note center" id="pin-msg" role="status"></div>
+            <p class="center"><button class="btn ghost" id="btn-switch" type="button">Not you? Switch student</button></p>
+          </div>
+        </div>
+        <div id="student-bar" class="hidden">
+          <p style="font-size:1.1rem">Practicing as <b id="student-name-label"></b> <span class="pill" id="student-stars-label"></span>
+          <button class="btn ghost" id="btn-switch2" type="button" style="float:right">Switch student</button></p>
+        </div>
+      </div>
+
+      <div class="card hidden" id="card-game">
+        <h2>🎮 Practice game</h2>
+        <div class="progress-dots" id="game-progress"></div>
+        <p class="sentence" id="game-sentence"></p>
+        <p class="center">
+          <button class="btn amber" id="btn-hear" type="button" style="font-size:1.1rem">🔊 Hear the word</button>
+          <button class="btn" id="btn-hint" type="button">💡 Hint</button>
+        </p>
+        <div class="answer-row">
+          <input type="text" id="game-input" placeholder="Type the word here" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+          <button class="btn primary" id="btn-check" type="button" style="font-size:1.1rem">Check ✓</button>
+        </div>
+        <div class="feedback" id="game-feedback" role="status"></div>
+        <p class="center hidden" id="game-next-wrap"><button class="btn primary" id="btn-next-word" type="button" style="font-size:1.1rem">Next word →</button></p>
+      </div>
+
+      <div class="card hidden center" id="card-round-done">
+        <div class="stars-big" aria-hidden="true">⭐</div>
+        <h2>Round finished!</h2>
+        <p id="round-summary" style="font-size:1.15rem"></p>
+        <p class="muted">That round is now in the Teacher View — go take a look at what your teacher sees.</p>
+        <div class="choice-row" style="justify-items:center">
+          <button class="btn primary big" id="btn-again" type="button">Practice again</button>
+          <button class="btn big" id="btn-goto-teacher" type="button">See the Teacher View →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACK -->
+    <div id="panel-track" class="hidden">
+      <div class="card" id="card-track">
+        <h2>📝 Practice Track — a paper-and-pencil practice test</h2>
+        <ol style="font-size:1.05rem; padding-left:1.3em">
+          <li>Get a pencil and a piece of paper.</li>
+          <li>Press play. You'll hear each word and its sentence, with time to write.</li>
+          <li>At the end, each word is spelled out loud so you can check your paper.</li>
+          <li>Fix any word you missed — that's the learning part!</li>
+        </ol>
+        <audio id="track-audio" controls preload="none" src="audio/practice-track.mp3"></audio>
+        <div class="msg note" id="track-msg" role="status"></div>
+        <p class="small muted">The track lives on its own tab on purpose: it stops automatically when a student switches tabs, so it can't play along during a game round. In the real app, a fresh track is recorded with each week's words.</p>
+      </div>
+    </div>
+
+    <!-- TEACHER -->
+    <div id="panel-teacher" class="hidden">
+      <div class="card" id="card-progress">
+        <h2>🍎 Who practiced?</h2>
+        <p class="muted" id="progress-class-label"></p>
+        <div id="log-list"></div>
+        <p class="small muted" id="log-empty">No practice yet this week. Sign in as a student in the Student Practice tab and play a round — it will show up here.</p>
+      </div>
+
+      <div class="card" id="card-stars">
+        <h2>⭐ Class stars list</h2>
+        <p>Students love seeing the class list — but it only appears on student devices if <b>you</b> turn it on. It ranks by stars earned <i>this week</i> (practice effort), never by test scores.</p>
+        <button class="big-toggle" id="btn-stars-toggle" type="button" aria-pressed="false">⭐ Class stars list: OFF — tap to turn on</button>
+        <div id="stars-student-view" class="hidden">
+          <h3 style="margin-top:16px">What students see:</h3>
+          <ul class="starlist" id="star-list"></ul>
+        </div>
+      </div>
+
+      <div class="card" id="card-fresh">
+        <h2>🔄 Start fresh (new week)</h2>
+        <p>When a new list goes in, Start fresh clears this week's practice log and weekly stars so the new week begins clean. In the real app, the old log is archived first — nothing is lost.</p>
+        <button class="btn" id="btn-fresh" type="button" style="font-size:1.05rem">🔄 Start fresh (new week)</button>
+        <div id="fresh-confirm" class="hidden" style="margin-top:12px">
+          <p><b>Clear this week's log and stars?</b> (In this demo the sample history comes back with Reset demo.)</p>
+          <div class="rowline">
+            <button class="btn primary" id="btn-fresh-yes" type="button">Yes — clear it &amp; start fresh</button>
+            <button class="btn ghost" id="btn-fresh-no" type="button">Cancel</button>
+          </div>
+        </div>
+        <div class="msg good" id="fresh-msg" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEEDBACK / WRAP-UP ============ -->
+  <section id="view-feedback" class="hidden">
+    <div class="card" id="feedback-card">
+      <h2>That's the whole tour 🎉</h2>
+      <p>Quick recap: students hear each word in a clear voice, practice all week at school or at home, and earn stars for practicing. You paste a new list each Monday, glance at who practiced, and test on Friday exactly as you do now.</p>
+      <p class="muted">And if teachers want more later, the same word list can grow extras — a printable word search that makes itself each week, and simple online games (unscramble, matching) built from the week's words. First things first, though: is the core app worth having?</p>
+      <h3 style="margin-top:18px">Would you use this with your class?</h3>
+      <label class="f" for="fb-name">Your name</label>
+      <input type="text" id="fb-name" autocomplete="name" placeholder="e.g. Mrs. Smith" />
+      <label class="f" for="fb-grade">Grade you teach</label>
+      <select id="fb-grade">
+        <option value="">Choose…</option>
+        <option>1st grade</option>
+        <option>2nd grade</option>
+        <option>3rd grade</option>
+        <option>Other</option>
+      </select>
+      <label class="f">Your answer</label>
+      <div class="feedback-choice">
+        <button class="choice-btn yes" id="fb-yes" type="button" aria-pressed="false">⭐ I'm interested!</button>
+        <button class="choice-btn no" id="fb-no" type="button" aria-pressed="false">Not for my class</button>
+      </div>
+      <label class="f" for="fb-comment">Anything you'd like us to know? <span class="muted">(optional)</span></label>
+      <textarea id="fb-comment" placeholder="Questions, worries, ideas — all welcome"></textarea>
+      <p style="margin-top:16px"><button class="btn primary big" id="fb-send" type="button">That's my answer ✓</button></p>
+      <div class="msg good" id="fb-msg" role="status" style="font-size:1.05rem"></div>
+      <p class="center" style="margin-top:14px"><button class="btn ghost" id="btn-back-app" type="button">← Back to the demo</button></p>
+    </div>
+  </section>
+
+  <footer>This demo uses a pretend class and pretend students. Nothing you type here is saved — reload the page and it starts over clean.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Sample data ---------- */
+  var SAMPLE_WORDS = [
+    ["because","I stayed inside because it was raining."],
+    ["friend","My friend sits next to me at lunch."],
+    ["through","We walked through the garden gate."],
+    ["beautiful","The sunset was beautiful last night."],
+    ["morning","We eat breakfast every morning."],
+    ["picture","She drew a picture of her dog."],
+    ["mountain","Snow covered the top of the mountain."],
+    ["language","We are learning a new language."],
+    ["question","Raise your hand to ask a question."],
+    ["remember","Please remember to bring your folder."],
+    ["special","Today is a special day at school."],
+    ["different","Each snowflake is different."],
+    ["animal","The zoo has a new animal exhibit."],
+    ["hospital","The doctor works at the hospital."],
+    ["celebrate","We celebrate birthdays with cake."]
+  ];
+  var SAMPLE_STUDENTS = [
+    {name:"Emma", pin:"1234"}, {name:"Liam", pin:"2345"}, {name:"Sofia", pin:"3456"},
+    {name:"Noah", pin:"4567"}, {name:"Ava", pin:"5678"}
+  ];
+
+  var state = {};
+  function resetState(){
+    state = {
+      className: "Mrs. Smith's 2nd Grade",
+      students: SAMPLE_STUDENTS.map(function(s){ return {name:s.name, pin:s.pin}; }),
+      words: SAMPLE_WORDS.map(function(w){ return {word:w[0], sentence:w[1]}; }),
+      log: [
+        {student:"Liam", when:"Yesterday", score:"5 of 5", missed:[], stars:3},
+        {student:"Sofia", when:"Yesterday", score:"4 of 5", missed:["through"], stars:3},
+        {student:"Emma", when:"Monday", score:"4 of 5", missed:["because"], stars:2}
+      ],
+      starsOn: false,
+      currentStudent: null,
+      game: null
+    };
+  }
+  resetState();
+
+  function $(id){ return document.getElementById(id); }
+  function show(el){ el.classList.remove("hidden"); }
+  function hide(el){ el.classList.add("hidden"); }
+  function flash(el, text){ el.textContent = text; el.classList.add("show"); setTimeout(function(){ el.classList.remove("show"); }, 5000); }
+  function starsFor(name){
+    var n = 0;
+    state.log.forEach(function(e){ if(e.student === name) n += e.stars; });
+    return n;
+  }
+
+  /* ---------- Views & tabs ---------- */
+  var currentTab = "setup";
+  function showWelcome(){ show($("view-welcome")); hide($("view-app")); hide($("view-feedback")); window.scrollTo(0,0); }
+  function showApp(){ hide($("view-welcome")); show($("view-app")); hide($("view-feedback")); }
+  function showFeedback(){ hide($("view-welcome")); hide($("view-app")); show($("view-feedback")); window.scrollTo(0,0); }
+  function selectTab(tab){
+    currentTab = tab;
+    ["setup","words","practice","track","teacher"].forEach(function(t){
+      var panel = $("panel-" + t);
+      if(t === tab) show(panel); else hide(panel);
+      if(t === "track" && tab !== "track"){
+        var a = $("track-audio"); if(a && !a.paused) a.pause();
+      }
+    });
+    var tabs = document.querySelectorAll(".tab");
+    tabs.forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab") === tab ? "true" : "false"); });
+    if(tab === "teacher") renderTeacher();
+  }
+  document.querySelectorAll(".tab").forEach(function(b){
+    b.addEventListener("click", function(){ selectTab(b.getAttribute("data-tab")); });
+  });
+
+  /* ---------- Setup / roster ---------- */
+  function renderRoster(){
+    var box = $("roster-rows"); box.innerHTML = "";
+    state.students.forEach(function(s, i){
+      var row = document.createElement("div"); row.className = "rowline";
+      row.innerHTML = '<input type="text" class="name" aria-label="Student name" value="">' +
+        '<input type="text" class="pin" aria-label="PIN" inputmode="numeric" maxlength="6" value="">' +
+        '<button type="button" class="iconbtn" aria-label="Remove student">✕</button>';
+      row.querySelector(".name").value = s.name;
+      row.querySelector(".pin").value = s.pin;
+      row.querySelector(".name").addEventListener("change", function(e){ state.students[i].name = e.target.value.trim() || s.name; renderNames(); });
+      row.querySelector(".pin").addEventListener("change", function(e){ state.students[i].pin = e.target.value.trim(); });
+      row.querySelector(".iconbtn").addEventListener("click", function(){
+        state.students.splice(i,1); renderRoster(); renderNames();
+      });
+      box.appendChild(row);
+    });
+  }
+  $("btn-add-student").addEventListener("click", function(){
+    state.students.push({name:"New Student", pin:""}); renderRoster(); renderNames();
+  });
+  $("btn-gen-pins").addEventListener("click", function(){
+    state.students.forEach(function(s){
+      if(!s.pin){ var p = ""; for(var k=0;k<4;k++) p += Math.floor(Math.random()*10); s.pin = p; }
+    });
+    renderRoster(); flash($("roster-msg"), "🎲 PINs filled in for students who didn't have one yet.");
+  });
+  $("btn-save-roster").addEventListener("click", function(){
+    state.className = $("class-name").value.trim() || state.className;
+    renderNames();
+    flash($("roster-msg"), "✓ Class saved (in this demo, just for this visit). " + state.students.length + " students on the roster.");
+  });
+  $("class-name").addEventListener("change", function(e){ state.className = e.target.value; });
+
+  /* ---------- Words ---------- */
+  function renderWords(){
+    var box = $("word-rows"); box.innerHTML = "";
+    state.words.forEach(function(w, i){
+      var row = document.createElement("div"); row.className = "rowline";
+      row.innerHTML = '<input type="text" class="word" aria-label="Word" value="">' +
+        '<input type="text" class="sentence" aria-label="Sentence" value="">' +
+        '<button type="button" class="iconbtn" aria-label="Remove word">✕</button>';
+      row.querySelector(".word").value = w.word;
+      row.querySelector(".sentence").value = w.sentence;
+      row.querySelector(".word").addEventListener("change", function(e){ state.words[i].word = e.target.value.trim().toLowerCase(); });
+      row.querySelector(".sentence").addEventListener("change", function(e){ state.words[i].sentence = e.target.value; });
+      row.querySelector(".iconbtn").addEventListener("click", function(){ state.words.splice(i,1); renderWords(); });
+      box.appendChild(row);
+    });
+  }
+  $("btn-add-word").addEventListener("click", function(){ state.words.push({word:"", sentence:""}); renderWords(); });
+  $("btn-save-words").addEventListener("click", function(){
+    state.words = state.words.filter(function(w){ return w.word; });
+    renderWords();
+    flash($("words-msg"), "✓ Saved " + state.words.length + " words. Students will practice these words.");
+  });
+  $("btn-replace-words").addEventListener("click", function(){
+    var lines = $("quick-add").value.split("\n").map(function(l){ return l.trim(); }).filter(Boolean);
+    var parsed = [];
+    lines.forEach(function(l){
+      var parts = l.split("|");
+      if(parts[0] && parts[0].trim()) parsed.push({word: parts[0].trim().toLowerCase(), sentence: (parts[1]||"").trim()});
+    });
+    if(!parsed.length){ flash($("quick-msg"), "Paste at least one line like:  word | A sentence with the word in it."); return; }
+    state.words = parsed; renderWords();
+    flash($("quick-msg"), "Loaded " + parsed.length + " words from the pasted list. Now tap “Save words ✓” above so students see them.");
+  });
+
+  /* ---------- Sign-in ---------- */
+  var pinTarget = null, pinEntry = "";
+  function renderNames(){
+    var grid = $("name-grid"); grid.innerHTML = "";
+    state.students.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "namechip"; b.textContent = s.name;
+      b.setAttribute("aria-pressed", pinTarget === s.name ? "true" : "false");
+      b.addEventListener("click", function(){ startPin(s); });
+      grid.appendChild(b);
+    });
+  }
+  function startPin(student){
+    pinTarget = student.name; pinEntry = "";
+    show($("pin-area"));
+    $("pin-prompt").textContent = "Hi, " + student.name + "! Tap in your PIN:";
+    $("pin-display").textContent = "····";
+    $("pin-msg").classList.remove("show");
+    renderNames();
+  }
+  function renderKeypad(){
+    var kp = $("keypad"); kp.innerHTML = "";
+    ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(function(k){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = k;
+      b.setAttribute("aria-label", k === "⌫" ? "Delete" : (k === "✓" ? "Enter PIN" : "Digit " + k));
+      b.addEventListener("click", function(){ pressKey(k); });
+      kp.appendChild(b);
+    });
+  }
+  function pressKey(k){
+    if(k === "⌫"){ pinEntry = pinEntry.slice(0,-1); }
+    else if(k === "✓"){ submitPin(); return; }
+    else if(pinEntry.length < 6){ pinEntry += k; }
+    $("pin-display").textContent = pinEntry ? "•".repeat(pinEntry.length) + "·".repeat(Math.max(0, 4 - pinEntry.length)) : "····";
+  }
+  function submitPin(){
+    var s = null;
+    state.students.forEach(function(x){ if(x.name === pinTarget) s = x; });
+    if(!s) return;
+    if(pinEntry === s.pin){
+      signIn(s);
+    } else {
+      pinEntry = "";
+      $("pin-display").textContent = "····";
+      flash($("pin-msg"), "Hmm, that PIN didn't match — no worries! Check the roster in Class Setup and try again. (Hint for the tour: Emma's PIN is " + (state.students[0] ? state.students[0].pin : "") + ".)");
+    }
+  }
+  function signIn(student){
+    state.currentStudent = student.name;
+    hide($("signin-phase"));
+    show($("student-bar"));
+    $("student-name-label").textContent = student.name;
+    updateStudentStars();
+    startRound();
+  }
+  function signOut(){
+    state.currentStudent = null; pinTarget = null; pinEntry = "";
+    show($("signin-phase")); hide($("student-bar"));
+    hide($("card-game")); hide($("card-round-done"));
+    hide($("pin-area")); renderNames();
+    var a = $("track-audio"); if(a && !a.paused) a.pause();
+  }
+  function updateStudentStars(){
+    $("student-stars-label").textContent = "⭐ " + starsFor(state.currentStudent) + " stars this week";
+  }
+  $("btn-switch").addEventListener("click", signOut);
+  $("btn-switch2").addEventListener("click", signOut);
+
+  /* ---------- Practice game ---------- */
+  var ROUND_SIZE = 5;
+  function speak(text){
+    try{
+      if(window.speechSynthesis){
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    }catch(e){}
+  }
+  function playWord(){
+    var g = state.game; if(!g) return;
+    var w = g.list[g.idx];
+    var audio = new Audio("audio/" + w.word + ".mp3");
+    var fellBack = false;
+    audio.addEventListener("error", function(){
+      if(!fellBack){ fellBack = true; speak(w.word + ". " + w.sentence + " " + w.word + "."); }
+    });
+    var p = audio.play();
+    if(p && p.catch) p.catch(function(){
+      if(!fellBack){ fellBack = true; speak(w.word + ". " + w.sentence + " " + w.word + "."); }
+    });
+  }
+  function startRound(){
+    var pool = state.words.filter(function(w){ return w.word; }).slice();
+    if(pool.length < 1){ return; }
+    // Shuffle, then take a short demo round.
+    for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+    state.game = { list: pool.slice(0, Math.min(ROUND_SIZE, pool.length)), idx: 0, correct: 0, missed: [], attempts: 0, hinted: false };
+    hide($("card-round-done")); show($("card-game"));
+    showWord();
+  }
+  function blankSentence(w){
+    var esc = w.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var re = new RegExp("\\b" + esc + "\\b", "i");
+    if(re.test(w.sentence)) return w.sentence.replace(re, '<span class="blank">______</span>');
+    return "Listen for the word, then spell it: " + '<span class="blank">______</span>';
+  }
+  function showWord(){
+    var g = state.game; if(!g) return;
+    var w = g.list[g.idx];
+    g.attempts = 0; g.hinted = false;
+    $("game-progress").textContent = "Word " + (g.idx + 1) + " of " + g.list.length;
+    $("game-sentence").innerHTML = blankSentence(w);
+    var input = $("game-input"); input.value = "";
+    $("game-feedback").className = "feedback";
+    hide($("game-next-wrap"));
+    $("btn-check").disabled = false;
+    setTimeout(function(){ playWord(); }, 250);
+  }
+  $("btn-hear").addEventListener("click", playWord);
+  $("btn-hint").addEventListener("click", function(){
+    var g = state.game; if(!g) return;
+    var w = g.list[g.idx]; g.hinted = true;
+    var fb = $("game-feedback");
+    fb.className = "feedback show note";
+    fb.style.background = "var(--amber-soft)";
+    fb.textContent = "💡 Hint: it starts with “" + w.word.charAt(0) + "” and has " + w.word.length + " letters.";
+  });
+  function checkWord(){
+    var g = state.game; if(!g) return;
+    var w = g.list[g.idx];
+    var guess = $("game-input").value.trim().toLowerCase();
+    var fb = $("game-feedback");
+    if(!guess){ fb.className = "feedback show try"; fb.textContent = "Type the word first, then tap Check."; return; }
+    if(guess === w.word){
+      g.correct++;
+      fb.className = "feedback show good"; fb.style.background = "";
+      fb.textContent = "🎉 That's right — “" + w.word + "”! " + (g.hinted ? "" : "No hint needed, nice work!");
+      finishWord();
+    } else {
+      g.attempts++;
+      if(g.attempts >= 2){
+        g.missed.push(w.word);
+        fb.className = "feedback show try"; fb.style.background = "";
+        fb.textContent = "Good try! The word is spelled: " + w.word.split("").join("-").toUpperCase() + " — “" + w.word + "”. Say it, spell it, and it'll stick next time.";
+        finishWord();
+      } else {
+        fb.className = "feedback show try"; fb.style.background = "";
+        fb.textContent = "So close — try once more! Tap 🔊 to hear it again, or use a 💡 hint.";
+      }
+    }
+  }
+  function finishWord(){
+    $("btn-check").disabled = true;
+    show($("game-next-wrap"));
+    var g = state.game;
+    $("btn-next-word").textContent = (g.idx + 1 >= g.list.length) ? "Finish round ⭐" : "Next word →";
+  }
+  $("btn-check").addEventListener("click", checkWord);
+  $("game-input").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ if($("btn-check").disabled) $("btn-next-word").click(); else checkWord(); }
+  });
+  $("btn-next-word").addEventListener("click", function(){
+    var g = state.game; if(!g) return;
+    g.idx++;
+    if(g.idx >= g.list.length) finishRound(); else showWord();
+  });
+  function finishRound(){
+    var g = state.game;
+    var entry = {
+      student: state.currentStudent, when: "Just now",
+      score: g.correct + " of " + g.list.length,
+      missed: g.missed.slice(), stars: 1
+    };
+    state.log.unshift(entry);
+    hide($("card-game")); show($("card-round-done"));
+    $("round-summary").innerHTML = "<b>" + state.currentStudent + "</b> scored <b>" + entry.score + "</b>" +
+      (g.missed.length ? " — words to practice: <b>" + g.missed.join(", ") + "</b>." : " — every word right!") +
+      "<br>⭐ +1 star for practicing.";
+    updateStudentStars();
+    state.game = null;
+  }
+  $("btn-again").addEventListener("click", startRound);
+  $("btn-goto-teacher").addEventListener("click", function(){
+    if(tour.active && tour.step === 3) advanceTour();
+    selectTab("teacher");
+    $("card-progress").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  /* ---------- Practice track ---------- */
+  $("track-audio").addEventListener("error", function(){
+    flash($("track-msg"), "The demo practice track isn't included in this copy of the demo — in the real app, a fresh track is recorded with each week's words and plays right here.");
+  }, true);
+
+  /* ---------- Teacher view ---------- */
+  function renderTeacher(){
+    $("progress-class-label").textContent = state.className + " — this week's practice";
+    var list = $("log-list"); list.innerHTML = "";
+    $("log-empty").style.display = state.log.length ? "none" : "block";
+    state.log.forEach(function(e){
+      var d = document.createElement("div"); d.className = "log-entry";
+      d.innerHTML = '<div class="top"><span></span><span class="pill"></span></div><div class="small muted"></div>';
+      d.querySelector(".top span").textContent = e.student + " · " + e.when;
+      d.querySelector(".pill").textContent = "⭐ " + e.stars;
+      d.querySelector(".small").textContent = "Score: " + e.score + (e.missed.length ? " · Missed: " + e.missed.join(", ") : " · No misses 🎉");
+      list.appendChild(d);
+    });
+    renderStarsToggle();
+    renderStarList();
+  }
+  function renderStarsToggle(){
+    var b = $("btn-stars-toggle");
+    b.classList.toggle("on", state.starsOn);
+    b.setAttribute("aria-pressed", state.starsOn ? "true" : "false");
+    b.textContent = state.starsOn ? "⭐ Class stars list: ON — tap to turn off" : "⭐ Class stars list: OFF — tap to turn on";
+    if(state.starsOn) show($("stars-student-view")); else hide($("stars-student-view"));
+  }
+  function renderStarList(){
+    var ul = $("star-list"); ul.innerHTML = "";
+    var rows = state.students.map(function(s){ return {name:s.name, stars:starsFor(s.name)}; })
+      .sort(function(a,b){ return b.stars - a.stars; });
+    rows.forEach(function(r, i){
+      var li = document.createElement("li");
+      var medal = i === 0 ? "🥇 " : (i === 1 ? "🥈 " : (i === 2 ? "🥉 " : ""));
+      li.innerHTML = "<span></span><span class='st'></span>";
+      li.querySelector("span").textContent = medal + r.name;
+      li.querySelector(".st").textContent = "⭐ × " + r.stars;
+      ul.appendChild(li);
+    });
+  }
+  $("btn-stars-toggle").addEventListener("click", function(){
+    state.starsOn = !state.starsOn;
+    renderStarsToggle(); renderStarList();
+    if(tour.active && tour.step === 6 && state.starsOn) { /* let them enjoy it; Next advances */ }
+  });
+  $("btn-fresh").addEventListener("click", function(){ show($("fresh-confirm")); });
+  $("btn-fresh-no").addEventListener("click", function(){ hide($("fresh-confirm")); });
+  $("btn-fresh-yes").addEventListener("click", function(){
+    state.log = [];
+    hide($("fresh-confirm"));
+    renderTeacher();
+    flash($("fresh-msg"), "✓ Fresh week started — log and weekly stars are clear, ready for a new word list.");
+  });
+
+  /* ---------- Feedback ---------- */
+  var fbChoice = null;
+  function setChoice(v){
+    fbChoice = v;
+    $("fb-yes").setAttribute("aria-pressed", v === true ? "true" : "false");
+    $("fb-no").setAttribute("aria-pressed", v === false ? "true" : "false");
+  }
+  $("fb-yes").addEventListener("click", function(){ setChoice(true); });
+  $("fb-no").addEventListener("click", function(){ setChoice(false); });
+  $("fb-send").addEventListener("click", function(){
+    var name = $("fb-name").value.trim();
+    var msg = $("fb-msg");
+    if(fbChoice === null){
+      msg.className = "msg show note";
+      msg.textContent = "Tap “I'm interested!” or “Not for my class” first — either answer honestly helps.";
+      return;
+    }
+    // This demo is fully local: the answer is never sent anywhere. The
+    // thank-you tells the teacher how to pass their answer along.
+    msg.className = "msg show good";
+    msg.textContent = "💛 Thank you" + (name ? ", " + name : "") + "! You tapped “" + (fbChoice ? "I'm interested!" : "Not for my class") + "”. This demo doesn't send answers anywhere — please let the person who shared this demo know your answer so it counts.";
+  });
+  $("btn-back-app").addEventListener("click", function(){ showApp(); });
+  $("link-to-feedback").addEventListener("click", function(e){ e.preventDefault(); showFeedback(); });
+
+  /* ---------- Guided tour ---------- */
+  var TOUR = [
+    { tab:"setup", target:"card-setup", title:"1 · Set up your class",
+      text:"This is a pretend class, already filled in: “Mrs. Smith's 2nd Grade” with five students and their PINs. Try it — rename the class, add a student, remove one, or tap Generate PINs. In the real app you do this once, and it stays." },
+    { tab:"words", target:"card-words", title:"2 · This week's words",
+      text:"Here are this week's 15 words, each with the sentence students will hear. In the real app, the words are recorded in a clear voice every week — word, sentence, word — so hearing always matches the screen. Edit a row, or try the Quick add box at the bottom: paste lines like “word | sentence”, Replace, then Save." },
+    { tab:"practice", target:"card-signin", title:"3 · Students sign in",
+      text:"Now be a student. Tap Emma, then tap in her PIN — it's 1234, and you'll find every PIN in the Class Setup roster. (Deliberately try a wrong PIN once, if you like — the app is kind about it, because real 7-year-olds mistype too.)" },
+    { tab:"practice", target:"card-game", title:"4 · The practice game",
+      text:"Hear the word, read the sentence with the word blanked out, type the word, and check. Five words make a round. Misses get spelled out gently, hints are allowed, and finishing a round earns a star — stars reward practicing, not perfection." },
+    { tab:"track", target:"card-track", title:"5 · Practice Track",
+      text:"This tab plays a practice test for paper and pencil: word, sentence, pause to write, then the words spelled out for checking — just like Friday. It lives on its own tab and stops if a student switches away, so it can't be used to peek during the game." },
+    { tab:"teacher", target:"card-progress", title:"6 · See who practiced",
+      text:"Back to being the teacher. Every round lands here: who practiced, when, their score, and the exact words they missed. The round you just played is at the top — those missed words are your small-group list for tomorrow." },
+    { tab:"teacher", target:"card-stars", title:"7 · The class stars list",
+      text:"Students love a class list — but it's yours to control. Tap the big button to turn the stars list ON and see exactly what students see: ranked by stars earned this week (effort), never by scores. Turn it back off anytime." },
+    { tab:"teacher", target:"card-fresh", title:"8 · Start fresh for a new week",
+      text:"New list on Monday? Tap Start fresh, confirm, and the week's log and stars clear for a clean start. (In the real app, the old week is archived first, so nothing is ever lost.) Go ahead — try it." },
+    { tab:null, target:null, title:"9 · All done!",
+      text:"That's the whole app. One last thing — your honest answer decides whether this gets set up for grades 1–3." }
+  ];
+  var tour = { active:false, step:0 };
+  function renderTour(){
+    var s = TOUR[tour.step];
+    $("tour-count").textContent = "Step " + (tour.step + 1) + " of " + TOUR.length;
+    $("tour-bar").style.width = Math.round(((tour.step + 1) / TOUR.length) * 100) + "%";
+    $("tour-title").textContent = s.title;
+    $("tour-text").textContent = s.text;
+    $("tour-back").disabled = tour.step === 0;
+    $("tour-next").textContent = tour.step === TOUR.length - 1 ? "Go to feedback →" : "Next →";
+    document.querySelectorAll(".card.highlight").forEach(function(c){ c.classList.remove("highlight"); });
+    if(s.tab) selectTab(s.tab);
+    if(s.target){
+      var el = $(s.target);
+      if(el){ el.classList.add("highlight"); setTimeout(function(){ el.scrollIntoView({behavior:"smooth", block:"start"}); }, 60); }
+    }
+  }
+  function startTour(){
+    tour.active = true; tour.step = 0;
+    showApp(); show($("tour-banner"));
+    renderTour();
+  }
+  function endTour(){
+    tour.active = false; hide($("tour-banner"));
+    document.querySelectorAll(".card.highlight").forEach(function(c){ c.classList.remove("highlight"); });
+  }
+  function advanceTour(){
+    if(tour.step < TOUR.length - 1){ tour.step++; renderTour(); }
+    else { endTour(); showFeedback(); }
+  }
+  $("tour-next").addEventListener("click", advanceTour);
+  $("tour-back").addEventListener("click", function(){ if(tour.step > 0){ tour.step--; renderTour(); } });
+  $("tour-exit").addEventListener("click", endTour);
+  $("btn-start-tour").addEventListener("click", startTour);
+  $("btn-restart-tour").addEventListener("click", startTour);
+  $("btn-explore").addEventListener("click", function(){ endTour(); showApp(); selectTab("setup"); window.scrollTo(0,0); });
+
+  /* ---------- Reset ---------- */
+  $("btn-reset").addEventListener("click", function(){
+    resetState();
+    endTour();
+    $("class-name").value = state.className;
+    $("quick-add").value = "";
+    renderRoster(); renderWords(); signOut(); renderTeacher();
+    showWelcome();
+  });
+
+  /* ---------- Init ---------- */
+  renderRoster();
+  renderWords();
+  renderNames();
+  renderKeypad();
+  renderTeacher();
+})();
+</script>
+</body>
+</html>
